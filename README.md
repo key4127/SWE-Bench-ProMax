@@ -15,7 +15,6 @@
 <a href="https://huggingface.co/datasets/swe-bench-promax/SWE-Bench-ProMax"><img src="https://img.shields.io/badge/🤗%20Dataset-SWE--Bench--ProMax-ffcc4d?style=for-the-badge" alt="Hugging Face Dataset"></a>
 <img src="https://img.shields.io/badge/COLM-2026-4b44ce?style=for-the-badge" alt="COLM 2026">
 <img src="https://img.shields.io/badge/Languages-7-2ea44f?style=for-the-badge" alt="Languages">
-<img src="https://img.shields.io/badge/Instances-170-e8710a?style=for-the-badge" alt="Instances">
 <img src="https://img.shields.io/badge/License-Research-lightgrey?style=for-the-badge" alt="License">
 
 </div>
@@ -24,42 +23,47 @@
 
 **SWE-Bench-ProMax** is a multi-language benchmark for large-scale, cross-file code refactoring, accepted to **COLM 2026**. All task instances are collected from real-world GitHub issues created **after 2025**, substantially reducing the risk of training-data contamination for contemporary language models. Each instance provides a task description, repository metadata, a reference patch, an evaluation test patch, and container-oriented metadata for reproducible, patch-based evaluation.
 
-We are actively maintaining this benchmark: a **v2 release is under preparation**, featuring a significantly larger set of tasks collected from issues created **after 2026**, and we will continue to refresh the benchmark over time to keep it contamination-resistant and up to date.
+We are actively maintaining this benchmark. **V2 is now available** — a new set of 80 tasks collected from issues created **after 2026**, every one of them rigorously reviewed by hand. V1 remains available and fully supported, and we will keep refreshing the benchmark over time to keep it contamination-resistant and up to date.
 
 ## 📰 News & Timeline
 
-- **[Ongoing]** 🚧 **v2** in preparation — a larger-scale benchmark built from post-2026 issues, with continuous updates planned. **If you are interested in collaborating, we would love to hear from you** — feel free to reach out via [email](mailto:yuling.shi@sjtu.edu.cn) or open an issue.
+- **[Ongoing]** 🚧 More tasks and continuous updates are planned. **If you are interested in collaborating, we would love to hear from you** — feel free to reach out via [email](mailto:yuling.shi@sjtu.edu.cn) or open an issue.
+- **[2026-12]** 🎉 **V2 is out!** 80 new tasks from post-2026 issues, every task rigorously reviewed. **Try it and tell us what you find** — we would love your feedback.
 - **[2026-07]** 🎉 SWE-Bench-ProMax is accepted to **COLM 2026**.
 - **[2026-04]** ✅ Benchmark construction completed.
 
 ## 📦 Repository Contents
 
-- `data/swe-bench-promax.json`: benchmark instances.
-- `data/eval.json`: evaluation scripts keyed by `instance_id`.
+- `data/swe-bench-promax.json`, `data/eval.json`: **V1** instances and evaluation scripts (keyed by `instance_id`).
+- `data/v2/swe-bench-promax.json`, `data/v2/eval.json`: **V2** instances and evaluation scripts, same format.
 - `src/evaluation/test_run.py`: Docker-based evaluation runner for model patches.
 - `src/inference/run_mini_swe_agent.py`: runs [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) on the instances and writes `preds.json` for the evaluator.
 - `src/pipeline/`: data collection utilities used to build the benchmark.
 
 ## 📊 Dataset Summary
 
-- **Total instances**: 170
-- **Programming languages**: C, C++, Go, Java, Python, Rust, TypeScript
-- **Issue creation date**: after 2025 (contamination-resistant by construction)
-- **Main split**: `test`
-- **Primary data file**: `data/swe-bench-promax.json`
-- **Evaluation metadata**: `data/eval.json`, keyed by `instance_id`
+Both versions use the same record format, the same evaluation runner, and the same `test` split. Pick either one, or run both.
+
+| | V1 | V2 |
+| --- | ---: | ---: |
+| Instances | 170 | 80 |
+| Issues created | after 2025 | after 2026 |
+| Instances file | `data/swe-bench-promax.json` | `data/v2/swe-bench-promax.json` |
+| Evaluation file | `data/eval.json` | `data/v2/eval.json` |
+
+Both cover the same seven languages: C, C++, Go, Java, Python, Rust, TypeScript.
 
 ## 🌐 Language Coverage
 
-| Language | Instances |
-| --- | ---: |
-| C | 20 |
-| C++ | 22 |
-| Go | 23 |
-| Java | 26 |
-| Python | 29 |
-| Rust | 22 |
-| TypeScript | 28 |
+| Language | V1 | V2 |
+| --- | ---: | ---: |
+| C | 20 | 10 |
+| C++ | 22 | 7 |
+| Go | 23 | 10 |
+| Java | 26 | 9 |
+| Python | 29 | 14 |
+| Rust | 22 | 9 |
+| TypeScript | 28 | 21 |
 
 ## 🚀 Quick Start
 
@@ -87,6 +91,8 @@ first_instance_id = next(iter(eval_metadata))
 print(first_instance_id)
 print(eval_metadata[first_instance_id]["eval_script"])
 ```
+
+For V2, read `data/v2/swe-bench-promax.json` and `data/v2/eval.json` instead — the format is identical.
 
 ## 🤖 Running an Agent
 
@@ -140,10 +146,28 @@ python src/evaluation/test_run.py \
   --workers 1
 ```
 
+To evaluate on V2, point `--golden` and `--eval` at the V2 files:
+
+```bash
+python src/evaluation/test_run.py \
+  --pred ./preds.json \
+  --golden ./data/v2/swe-bench-promax.json \
+  --eval ./data/v2/eval.json \
+  --output ./pass_rate.json \
+  --workers 1
+```
+
 Use `--workers` to evaluate multiple instances in parallel. Add `--cleanup` if you want the runner to remove Docker images after evaluation.
+
+Nothing beyond Python 3 and Docker is needed: the runner uses only the standard library, each instance's evaluation script carries its own test patch, and every task image ships the dependency caches its build needs, so evaluation runs with `--network none`. Task images are pulled from Docker Hub on first use, or pass `--local-images-only` to use images you already have.
+
+Nine V2 evaluation scripts build with `cmake --build build -j "${PROMAX_BUILD_JOBS:-4}"`; the default matches the container's CPU cap, and raising it needs more memory than the 12 GB default.
 
 ## 📝 Change Log
 
+- 2026-12-09: **V2 release — 80 new tasks.**
+  - Collected from issues created after 2026.
+  - Every task is rigorously reviewed.
 - 2026-11-21: Agent runner and agent-install prerequisites.
   - **`src/inference/run_mini_swe_agent.py`** runs mini-swe-agent on the benchmark with the task container offline and writes `preds.json` for `test_run.py` (see [Running an Agent](#-running-an-agent)).
   - **15 images gained `curl` (12) or `gcc`/`make` (3)**, which agents that install themselves inside the task container check for (see `docker/README.md`). Reference patch passes and empty patch fails on all 15.
@@ -188,7 +212,7 @@ The collection utilities live under `src/pipeline/`. See `src/pipeline/collectio
 ## 🗺️ Roadmap
 
 - [x] v1 release: 170 instances across 7 languages, built from post-2025 issues.
-- [ ] v2 release: larger-scale benchmark built from post-2026 issues.
+- [x] v2 release: 80 instances across 7 languages, built from post-2026 issues.
 - [ ] Continuous updates to keep the benchmark contamination-resistant.
 
 ## 📖 Citation

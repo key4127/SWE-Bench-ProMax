@@ -33,6 +33,32 @@ DOCKER_ENV = {
     "TRANSFORMERS_OFFLINE": "1",
     "HF_DATASETS_OFFLINE": "1",
 }
+
+def _build_parallelism():
+    """Bound build and BLAS parallelism to the container's CPU share.
+
+    `nproc` inside a container reports the host's core count, not the `--cpus`
+    share, so a bare `make` or `cmake --build -j` fans out to the host width and
+    exhausts the memory cap. Native-language tasks need an explicit bound.
+    """
+    try:
+        cpus = max(1, int(float(DOCKER_CPUS)))
+    except (TypeError, ValueError):
+        cpus = 4
+    jobs = str(max(1, cpus // 2))
+    threads = str(max(1, min(4, cpus)))
+    return {
+        "MAKEFLAGS": f"-j{jobs}",
+        "CMAKE_BUILD_PARALLEL_LEVEL": jobs,
+        "CTEST_PARALLEL_LEVEL": jobs,
+        "OMP_NUM_THREADS": threads,
+        "OPENBLAS_NUM_THREADS": threads,
+        "MKL_NUM_THREADS": threads,
+    }
+
+if DOCKER_CPUS:
+    DOCKER_ENV.update(_build_parallelism())
+
 FLAKY_MAX_RETRIES = 2
 EVAL_TIMEOUT = 2400
 _PROXY_ENV_KEYS = (
@@ -234,6 +260,10 @@ def run_single_patch(container_name, image_name, patch_content, eval_script, lan
 
     try:
         repo_path = "/testbed"
+        # This runner never places a test patch in the container: each eval script
+        # carries its own and writes it out itself at grading time. Keeping the graded
+        # tests out of the image is the image build's job, checked separately.
+
         # 1. Apply patch phase
         patch_file = create_temp_file(patch_content or "", suffix=".diff")
         run_command(f"docker cp {patch_file} {container_name}:/tmp/patch.diff")
