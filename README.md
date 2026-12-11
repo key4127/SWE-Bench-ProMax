@@ -169,9 +169,10 @@ Nine V2 evaluation scripts build with `cmake --build build -j "${PROMAX_BUILD_JO
 - 2026-12-11: **V2 eval scripts restore the graded test files before applying the test patch.**
   - 71 of the 80 V2 scripts applied the test patch straight onto the candidate-modified tree. A candidate
     patch that also updated a test file the test patch touches made that apply fail, and the task scored 0
-    without the tests ever running. The scripts now `git checkout <base_commit> -- <test files>` first, as
-    the other 9 V2 scripts and all V1 scripts already did. Reference patch passes and empty patch fails on
-    all 80, unchanged.
+    without the tests ever running. The scripts now restore every path the test patch touches to the base
+    commit first -- both sides of a rename, which 12 of the 80 test patches contain -- as the other 9 V2
+    scripts and all V1 scripts already did. The reference patch never touches a test-patch path (0 of 80),
+    so reference grading is unchanged: reference passes and empty patch fails on all 80.
 - 2026-12-09: **V2 release — 80 new tasks.**
   - Collected from issues created after 2026.
   - Every task is rigorously reviewed.
