@@ -3106,10 +3106,14 @@ diff --git a/raft/src/testFixtures/java/org/apache/kafka/raft/RaftClientTestCont
       * @param expireUpdateVoterSetTimer - if true, advance time again to expire this timer
       */
 OMNIGRIL_EMBEDDED_TEST_PATCH_EOF
-# Restore every file the test patch touches to the base commit, so the graded
-# tests cannot be influenced by what the candidate patch did to them.
+# Restore every path the test patch touches (both sides of any rename) to the base
+# commit, so the graded tests cannot be influenced by what the candidate patch did.
 for f in raft/src/test/java/org/apache/kafka/raft/KafkaNetworkChannelTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientAutoJoinTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientFetchTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientPreVoteTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientReconfigTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientSnapshotTest.java raft/src/test/java/org/apache/kafka/raft/KafkaRaftClientTest.java raft/src/test/java/org/apache/kafka/raft/RaftEventSimulationTest.java raft/src/test/java/org/apache/kafka/raft/internals/BlockingMessageQueueTest.java raft/src/test/java/org/apache/kafka/raft/internals/ChangeVoterHandlerStateTest.java raft/src/test/java/org/apache/kafka/raft/internals/ThresholdPurgatoryTest.java raft/src/testFixtures/java/org/apache/kafka/raft/MockMessageQueue.java raft/src/testFixtures/java/org/apache/kafka/raft/MockNetworkChannel.java raft/src/testFixtures/java/org/apache/kafka/raft/RaftClientTestContext.java; do
-  git checkout e835bc4e3eadde40d5423bccae0054dbb199f4a8 -- "$f" 2>/dev/null || rm -f "$f"
+  if git cat-file -e e835bc4e3eadde40d5423bccae0054dbb199f4a8:"$f" 2>/dev/null; then
+    git checkout e835bc4e3eadde40d5423bccae0054dbb199f4a8 -- "$f"
+  else
+    rm -f "$f"
+  fi
 done
 
 if ! git apply -p1 -v /tmp/test.patch; then
