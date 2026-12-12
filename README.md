@@ -48,8 +48,6 @@ We are actively maintaining this benchmark. **V2 is now available** — a new se
 
 ## 📊 Dataset Summary
 
-Both versions use the same record format, the same evaluation runner, and the same `test` split. Pick either one, or run both.
-
 | | V1 | V2 |
 | --- | ---: | ---: |
 | Instances | 170 | 80 |
@@ -152,22 +150,11 @@ python src/evaluation/test_run.py \
   --workers 1
 ```
 
-To evaluate on V2, point `--golden` and `--eval` at the V2 files:
-
-```bash
-python src/evaluation/test_run.py \
-  --pred ./preds.json \
-  --golden ./data/v2/swe-bench-promax.json \
-  --eval ./data/v2/eval.json \
-  --output ./pass_rate.json \
-  --workers 1
-```
+For V2, point `--golden` and `--eval` at `data/v2/swe-bench-promax.json` and `data/v2/eval.json`.
 
 Use `--workers` to evaluate multiple instances in parallel. Add `--cleanup` if you want the runner to remove Docker images after evaluation.
 
 Nothing beyond Python 3 and Docker is needed: the runner uses only the standard library, each instance's evaluation script carries its own test patch, and every task image ships the dependency caches its build needs, so evaluation runs with `--network none`. Task images are pulled from Docker Hub on first use, or pass `--local-images-only` to use images you already have.
-
-Nine V2 evaluation scripts build with `cmake --build build -j "${PROMAX_BUILD_JOBS:-4}"`; the default matches the container's CPU cap, and raising it needs more memory than the 12 GB default.
 
 ## 🗂️ Data Structure
 
