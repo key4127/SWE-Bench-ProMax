@@ -2,7 +2,7 @@
 
 # 🚀 SWE-Bench-ProMax
 
-### A Contamination-Resistant Benchmark for Large-Scale Multilingual Code Refactoring
+### A Continuously Updated Benchmark for Large-Scale Multilingual Code Refactoring
 
 **[📄 Paper](https://arxiv.org/abs/2608.09802)** ·
 **[📊 Dataset](https://huggingface.co/datasets/swe-bench-promax/SWE-Bench-ProMax)** ·
@@ -25,10 +25,15 @@
 
 We are actively maintaining this benchmark. **V2 is now available** — a new set of 80 tasks collected from issues created **after 2026**, every one of them rigorously reviewed by hand. V1 remains available and fully supported, and we will keep refreshing the benchmark over time to keep it contamination-resistant and up to date.
 
+## 📈 V2 Results
+
+<p align="center">
+  <img src="assets/promax_v2_pass_rate.png" alt="Pass rate by model and language on SWE-Bench-ProMax v2" width="100%">
+</p>
+
 ## 📰 News & Timeline
 
 - **[Ongoing]** 🚧 More tasks and continuous updates are planned. **If you are interested in collaborating, we would love to hear from you** — feel free to reach out via [email](mailto:yuling.shi@sjtu.edu.cn) or open an issue.
-- **[2026-12]** 📈 **V2 baseline results** — five frontier models on all 80 tasks, 20.0%–28.8%. See [V2 Results](#-v2-results).
 - **[2026-12]** 🎉 **V2 is out!** 80 new tasks from post-2026 issues, every task rigorously reviewed. **Try it and tell us what you find** — we would love your feedback.
 - **[2026-12]** 🔧 V2 eval-script fix: the graded test files are restored to the base commit before the test patch is applied, so a candidate patch that also edits those tests no longer scores 0 without being tested. Re-run any V2 results produced before 2026-12-11.
 - **[2026-07]** 🎉 SWE-Bench-ProMax is accepted to **COLM 2026**.
@@ -66,12 +71,6 @@ Both cover the same seven languages: C, C++, Go, Java, Python, Rust, TypeScript.
 | Python | 29 | 14 |
 | Rust | 22 | 9 |
 | TypeScript | 28 | 21 |
-
-## 📈 V2 Results
-
-<p align="center">
-  <img src="assets/promax_v2_pass_rate.png" alt="Pass rate by model and language on SWE-Bench-ProMax v2" width="100%">
-</p>
 
 ## 🚀 Quick Start
 
@@ -205,7 +204,6 @@ The collection utilities live under `src/pipeline/`. See `src/pipeline/collectio
 
 - [x] v1 release: 170 instances across 7 languages, built from post-2025 issues.
 - [x] v2 release: 80 instances across 7 languages, built from post-2026 issues.
-- [x] v2 baseline results for five frontier models.
 - [ ] Continuous updates to keep the benchmark contamination-resistant.
 
 ## 📖 Citation
