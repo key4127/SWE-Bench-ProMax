@@ -171,29 +171,6 @@ Nothing beyond Python 3 and Docker is needed: the runner uses only the standard 
 
 Nine V2 evaluation scripts build with `cmake --build build -j "${PROMAX_BUILD_JOBS:-4}"`; the default matches the container's CPU cap, and raising it needs more memory than the 12 GB default.
 
-## 📝 Change Log
-
-- 2026-12-11: **V2 eval scripts restore the graded test files before applying the test patch.**
-  - 71 of the 80 V2 scripts applied the test patch straight onto the candidate-modified tree. A candidate
-    patch that also updated a test file the test patch touches made that apply fail, and the task scored 0
-    without the tests ever running. The scripts now restore every path the test patch touches to the base
-    commit first -- both sides of a rename, which 12 of the 80 test patches contain -- as the other 9 V2
-    scripts and all V1 scripts already did. The reference patch never touches a test-patch path (0 of 80),
-    so reference grading is unchanged: reference passes and empty patch fails on all 80.
-- 2026-12-09: **V2 release — 80 new tasks.**
-  - Collected from issues created after 2026.
-  - Every task is rigorously reviewed.
-- 2026-11-21: Agent runner and agent-install prerequisites.
-  - **`src/inference/run_mini_swe_agent.py`** runs mini-swe-agent on the benchmark with the task container offline and writes `preds.json` for `test_run.py` (see [Running an Agent](#-running-an-agent)).
-  - **15 images gained `curl` (12) or `gcc`/`make` (3)**, which agents that install themselves inside the task container check for (see `docker/README.md`). Reference patch passes and empty patch fails on all 15.
-- 2026-11-20: Rebuilt the task images and fixed several eval scripts.
-  - **Removed upstream history newer than each task's base commit from the images.** The previous images kept the upstream clone's branches and tags, so the commit that fixed the issue could be read with `git log --all` / `git show`. See `docker/README.md`.
-  - **Eval scripts now fail when the build step fails** (21 scripts). Before, a failed build fell through to a stale test binary left in the image, so `deskflow__deskflow-c_5fa70d0` and `bloomberg__blazingmq-827` passed with an empty patch. `tools/make_eval_fix.py` regenerates the change.
-  - **11 images now include the dependencies their offline eval needs** (Angular: Bazel; PlantUML / Hibernate: Gradle jars).
-  - **Evaluation containers are capped at 12 GB memory and 4 CPUs** (`PROMAX_DOCKER_MEMORY` / `PROMAX_DOCKER_CPUS`, empty string disables). Without a cap, the empty-patch run of `astral-sh__ruff-20041` grew to over 150 GB.
-  - All 170 instances: reference patch passes, empty patch fails (`src/evaluation/test_run.py`, `--network none`).
-- 2026-08-26: Fixed the evaluation runner so benchmark instances can be evaluated offline. Docker evaluation containers now default to an isolated network configuration and offline package-manager settings, and `--local-images-only` can be used to skip pulling images during evaluation.
-
 ## 🗂️ Data Structure
 
 Each benchmark record includes the core fields below:
