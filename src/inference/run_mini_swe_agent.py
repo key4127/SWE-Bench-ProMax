@@ -46,8 +46,8 @@ INSTRUCTION = """The repository is checked out at `/testbed`. Resolve the issue 
 </issue>
 """
 
-# Same command the Harbor adapter's [[verifier.collect]] step runs: every change relative to the base
-# commit, including new files; mode-only changes and changes inside submodules' own trees are ignored.
+# Collect every change the agent made relative to the base commit, including new files; mode-only
+# changes and changes inside submodules' own trees are ignored.
 COLLECT = "git add -N . && git -c core.filemode=false diff --binary --ignore-submodules=dirty {base}"
 
 _preds_lock = threading.Lock()

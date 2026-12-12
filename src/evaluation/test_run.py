@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 LOCAL_IMAGES_ONLY = False
 DOCKER_NETWORK = os.environ.get("PROMAX_DOCKER_NETWORK", "none")
-# Per-container resource caps. Without them one runaway test (e.g. astral-sh__ruff-20041 with an
-# empty patch expands types without bound) can take all host memory. Set to "" to disable.
+# Per-container resource caps, so that a single test run cannot take all host memory and the
+# caps match the ones the task images were validated under. Set to "" to disable.
 DOCKER_MEMORY = os.environ.get("PROMAX_DOCKER_MEMORY", "12g")
 DOCKER_CPUS = os.environ.get("PROMAX_DOCKER_CPUS", "4")
 DOCKER_DNS = ()
@@ -59,7 +59,7 @@ def _build_parallelism():
 if DOCKER_CPUS:
     DOCKER_ENV.update(_build_parallelism())
 
-FLAKY_MAX_RETRIES = 2
+MAX_RETRIES = 2
 EVAL_TIMEOUT = 2400
 _PROXY_ENV_KEYS = (
     "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
@@ -168,30 +168,29 @@ def _execution_info(reason: str, proc, apply_success: bool, apply_res=None) -> d
 
 
 # ---------------------------------------------------------------------------
-# Flaky-test retry configuration
+# Transient-failure retry
 # ---------------------------------------------------------------------------
-# Some instances exhibit transient NON_ZERO_EXIT caused by cold-start timeouts
-# (e.g. codex-rs `archive_conversation_moves_rollout_into_archived_directory`
-# whose mcp-server initialize handshake races against a hard tokio timeout).
-# When the log matches one of these signatures we transparently re-run the
-# whole patch (golden or model) up to FLAKY_MAX_RETRIES additional times.
-_FLAKY_RETRY_PATTERNS = (
+# A test that waits on a service it starts itself can hit a hard client-side
+# handshake timeout while the container is still cold, before the assertions
+# run. When a log matches one of these signatures, the whole patch (golden or
+# model) is re-run up to MAX_RETRIES additional times.
+_RETRY_PATTERNS = (
     r"initialize timeout: Elapsed",
     r"timeout: Elapsed\(\(\)\)",
 )
-_FLAKY_MAX_RETRIES = FLAKY_MAX_RETRIES
+_MAX_RETRIES = MAX_RETRIES
 
 
-def _is_flaky_result(res) -> bool:
-    """Return True if `res` looks like a known transient failure worth retrying."""
+def _is_retryable_result(res) -> bool:
+    """Return True if `res` matches a known transient failure worth retrying."""
     if not res:
         return False
     if res.get("reason") != "NON_ZERO_EXIT":
         return False
     blob = (res.get("stdout") or "") + "\n" + (res.get("stderr") or "")
-    return any(re.search(p, blob) for p in _FLAKY_RETRY_PATTERNS)
+    return any(re.search(p, blob) for p in _RETRY_PATTERNS)
 
-# reason -> final_result.  The eval script is now authoritative, so no
+# reason -> final_result. The eval script's exit status is authoritative; no
 # repo-specific log parsing is used.
 _REASON_TO_FINAL_RESULT = {
     "SUCCESS": "success",
@@ -308,13 +307,13 @@ def run_single_patch(container_name, image_name, patch_content, eval_script, lan
         subprocess.run(f"docker rm -f {container_name}", shell=True, capture_output=True)
 
 def _run_single_patch_with_retry(role, image_name, patch_content, eval_script, language, repo):
-    """Run `run_single_patch` and transparently retry on known flaky failures.
+    """Run `run_single_patch` and transparently retry on known transient failures.
 
     `role` is a short prefix used for the container name ("m" / "g"). A fresh
     uuid suffix is generated per attempt so retried runs use a clean container.
     """
     last = (None, None, False, False)
-    for attempt in range(_FLAKY_MAX_RETRIES + 1):
+    for attempt in range(_MAX_RETRIES + 1):
         container_name = f"{role}_{uuid.uuid4().hex[:6]}"
         res, err, timeout_loc, app = run_single_patch(
             container_name, image_name, patch_content, eval_script,
@@ -323,12 +322,12 @@ def _run_single_patch_with_retry(role, image_name, patch_content, eval_script, l
         last = (res, err, timeout_loc, app)
         if timeout_loc:
             return last
-        if not _is_flaky_result(res):
+        if not _is_retryable_result(res):
             return last
-        if attempt < _FLAKY_MAX_RETRIES:
+        if attempt < _MAX_RETRIES:
             print(
-                f"[flaky-retry] role={role} attempt {attempt + 1}/"
-                f"{_FLAKY_MAX_RETRIES} hit flaky pattern, retrying..."
+                f"[retry] role={role} attempt {attempt + 1}/"
+                f"{_MAX_RETRIES} hit a transient-failure pattern, retrying..."
             )
     return last
 
@@ -349,12 +348,12 @@ def _process_one_instance(job):
             # Pull image
             _, is_pull_timeout = run_command(f'docker pull {image_name}', timeout=300)
 
-        # Run model patch (with flaky-pattern retry)
+        # Run model patch (with transient-failure retry)
         m_res, m_err, m_timeout_loc, m_app = _run_single_patch_with_retry(
             "m", image_name, item.get('model_patch'), eval_script,
             language=language, repo=repo,
         )
-        # Run golden patch (with flaky-pattern retry)
+        # Run golden patch (with transient-failure retry)
         g_res, g_err, g_timeout_loc, g_app = _run_single_patch_with_retry(
             "g", image_name, golden_patch, eval_script,
             language=language, repo=repo,
@@ -424,13 +423,13 @@ def stat_pass_rate(pred_path, golden_path, eval_path, output_path, workers=1, cl
     with open(golden_path, 'r', encoding='utf-8') as f: golden_list = json.load(f)
     with open(eval_path, 'r', encoding='utf-8') as f: eval_data = json.load(f)
 
-    # 以 preds 为主表：归一化为条目列表
+    # preds is the driving table: normalize it to a list of entries.
     if isinstance(pred_data, dict):
         pred_entries = list(pred_data.values())
     else:
         pred_entries = pred_data if isinstance(pred_data, list) else []
 
-    # golden 做 instance_id -> entry 查找；支持 list 或 dict 格式
+    # golden is looked up by instance_id; both list and dict forms are accepted.
     if isinstance(golden_list, dict):
         golden_lookup = golden_list
         golden_entries = list(golden_list.values())
@@ -448,7 +447,7 @@ def stat_pass_rate(pred_path, golden_path, eval_path, output_path, workers=1, cl
             continue
         golden_entry = golden_lookup.get(instance_id)
         if golden_entry is None:
-            continue  # preds 中有但 golden 中无，跳过
+            continue  # present in preds but not in golden: skip
         eval_script = eval_data.get(instance_id, {}).get('eval_script', "")
         golden_patch = golden_entry.get('patch')
         language = lang_map.get(instance_id, "")
@@ -471,7 +470,7 @@ def stat_pass_rate(pred_path, golden_path, eval_path, output_path, workers=1, cl
 
 
 def _get_golden_result(r):
-    """兼容两种 pass_rate.json 格式，提取 golden 的结果字符串（统一小写）。"""
+    """Return the golden result string, lowercased."""
     if "golden" in r:
         return r["golden"]["final_result"]
     if "golden_info" in r:
@@ -480,7 +479,7 @@ def _get_golden_result(r):
 
 
 def _get_model_result(r):
-    """兼容两种格式，提取 model 的结果字符串。"""
+    """Return the model result string."""
     if "model" in r:
         return r["model"]["final_result"]
     if "model_info" in r:
@@ -489,7 +488,7 @@ def _get_model_result(r):
 
 
 def _is_passed(r):
-    """兼容两种格式，判断该条目是否 passed。"""
+    """Return whether this entry passed."""
     if "passed" in r:
         return r["passed"]
     if "model_info" in r:

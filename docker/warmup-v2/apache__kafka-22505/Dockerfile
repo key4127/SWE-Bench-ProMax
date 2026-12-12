@@ -1,14 +1,12 @@
 # Fills the dependency caches that this instance's offline evaluation needs.
 #
 # `:raft:checkstyleMain` resolves the `com.gradleup.shadow` plugin and `checkstyle` from Maven, which
-# a `--network none` evaluation cannot reach, so the reference patch failed on an otherwise valid
-# image. warmup.sh runs the instance's own eval script once at build time with the empty patch and
-# network on, then removes everything that run created -- under /testbed and under /tmp, where the
-# eval script writes the hidden test patch.
+# a `--network none` evaluation cannot reach. warmup.sh runs the instance's own eval script once at
+# build time with the empty patch and network on, then removes everything that run created -- under
+# /testbed and under /tmp, where the eval script writes the test patch.
 #
-# BASE is the instance's image before this step. The published
-# key4127/refactor-dockerhub:v2-apache__kafka-22505 already contains it; this directory records how
-# it was made.
+# BASE is the instance's image before this step; the published
+# key4127/refactor-dockerhub:v2-apache__kafka-22505 already contains it.
 ARG BASE
 FROM ${BASE}
 

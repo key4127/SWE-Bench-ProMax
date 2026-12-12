@@ -31,9 +31,9 @@ if [ -d .git/modules ]; then
 fi
 [ "$(git rev-parse HEAD)" = "$head_before" ] || { echo "STRIP_FAIL head changed"; exit 1; }
 [ "$(git status --porcelain=v1 -uall | md5sum)" = "$before" ] || { echo "STRIP_FAIL worktree changed"; exit 1; }
-# Some images chmod'ed the whole tree (644 -> 755) after checkout, so `git status` lists thousands of
-# mode-only changes, and `git checkout .` / `git stash` would drop the exec bits. Make git ignore
-# file modes in those repos; no file is changed.
+# Where the working tree shows mode-only changes, make git ignore file modes, so `git status` and
+# `git diff` report only real edits and `git checkout .` / `git stash` cannot drop exec bits.
+# No file is changed.
 if [ -n "$(git diff --summary | grep -m1 '^ mode change')" ]; then
   git config core.fileMode false
   echo "FILEMODE_IGNORED modified_now=$(git status --porcelain | grep -c '^ M' || true)"

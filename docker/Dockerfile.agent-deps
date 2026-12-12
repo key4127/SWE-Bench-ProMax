@@ -1,4 +1,4 @@
-# Adds the system packages that agents installed inside the task container (e.g. Harbor's mini-swe-agent,
+# Adds the system packages that agents installed inside the task container (e.g. mini-swe-agent,
 # codex, claude-code) check for before installing themselves: curl, and gcc + make. Applied on top of the
 # cleaned image (Dockerfile.clean) for the 15 instances listed in agent_deps.txt; nothing under /testbed
 # changes. APT_MIRROR (optional) points apt at a mirror for this one step only; sources are restored after.
