@@ -35,7 +35,6 @@ We are actively maintaining this benchmark. **V2 is now available** — a new se
 
 - **[Ongoing]** 🚧 More tasks and continuous updates are planned. **If you are interested in collaborating, we would love to hear from you** — feel free to reach out via [email](mailto:yuling.shi@sjtu.edu.cn) or open an issue.
 - **[2026-12]** 🎉 **V2 is out!** 80 new tasks from post-2026 issues, every task rigorously reviewed. **Try it and tell us what you find** — we would love your feedback.
-- **[2026-12]** 🔧 V2 eval-script fix: the graded test files are restored to the base commit before the test patch is applied, so a candidate patch that also edits those tests no longer scores 0 without being tested. Re-run any V2 results produced before 2026-12-11.
 - **[2026-07]** 🎉 SWE-Bench-ProMax is accepted to **COLM 2026**.
 - **[2026-04]** ✅ Benchmark construction completed.
 
