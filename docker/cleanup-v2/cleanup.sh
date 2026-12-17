@@ -5,8 +5,22 @@ git config --global --add safe.directory '*' >/dev/null 2>&1
 rm -rf /tmp/build_script.sh /tmp/evaluate.sh /tmp/clean.out /tmp/reset.out \
        /tmp/gitclean.log /tmp/warmup.log /tmp/warmup_before.txt /tmp/warmup_after.txt \
        /tmp/.warm_tmp_before /tmp/.warm_tmp_after
-rm -f /tmp/*_precreate_venv.log /tmp/*_venv_bootstrap.sh /tmp/*.patch /tmp/*.diff
+find /tmp -mindepth 1 -maxdepth 1 ! -name 'data-gym-cache' ! -name '.cleanup.sh' -exec rm -rf -- {} + 2>/dev/null || true
+find /var/tmp -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + 2>/dev/null || true
+rm -f /eval.sh
 mkdir -p /logs
+if [ -d /testbed ]; then
+  rm -rf /testbed/.pytest_cache /testbed/.mypy_cache /testbed/.ruff_cache
+  find /testbed \( -name '__pycache__' -o -name 'surefire-reports' -o -name 'test-results' \) \
+    -not -path '*/.git/*' -not -path '*/node_modules/*' -exec rm -rf -- {} + 2>/dev/null || true
+  find /testbed -name '*.pyc' -type f -not -path '*/.git/*' -not -path '*/node_modules/*' -delete 2>/dev/null || true
+  [ -f /testbed/Cargo.toml ] && [ -d /testbed/target ] && rm -rf /testbed/target
+  [ -f /testbed/go.mod ] && [ -d /root/.cache/go-build ] && rm -rf /root/.cache/go-build
+  if [ -d /testbed/build ]; then
+    rm -rf /testbed/build/Testing
+    find /testbed/build -type f \( -name '*.o' -o -name '*.a' -o -name '*.so' -o -name 'LastTest.log' -o -name '*.gcda' -o -name '*.gcno' \) -delete 2>/dev/null || true
+  fi
+fi
 if [ "$WIPE" = "1" ] && [ -d /testbed ]; then
   cd /testbed
   find . \( -name node_modules -o -name .venv -o -name venv -o -name .git \

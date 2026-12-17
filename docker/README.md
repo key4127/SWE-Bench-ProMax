@@ -61,10 +61,13 @@ docker build --build-arg BASE=<image before this step> docker/warmup-v2/apache__
 
 ## V2 cleanup (`cleanup-v2/`)
 
-A pass over all 80 V2 images removes the build pipeline's own scripts and logs under `/tmp` and, for the
-15 instances listed in `wipe_build_outputs.txt`, build output (`target/`, `build/`, `dist/`). It deletes
-every build-output directory that holds no tracked file, which is the state of a fresh checkout; the
-evaluation script rebuilds what it needs. `/logs` is created, as in V1.
+A pass over all 80 V2 images removes build-time logs/artifacts under `/tmp` and `/var/tmp` (preserving
+third-party offline tokenizer cache `/tmp/data-gym-cache`), Python bytecode and pytest caches
+(`__pycache__`, `*.pyc`, `.pytest_cache`), Rust `target/`, Go build caches, CMake test outputs, and
+for the 15 instances listed in `wipe_build_outputs.txt`, untracked build-output directories. `/logs`
+is created as in V1, and each published V2 image is flattened to a single layer (`docker export | docker import`,
+preserving `ENV`, `WORKDIR`, `USER`, `ENTRYPOINT`, and `SHELL`) so no lower layer retains build-time
+test patches or scripts.
 
 ```bash
 docker build --build-arg BASE=<image before this step> --build-arg WIPE_BUILD=<0|1> docker/cleanup-v2
@@ -77,7 +80,8 @@ These scripts rebuild the **V1** images and read the V1 data files only.
 ```bash
 bash docker/build_images.sh <your-repo>                  # all instances
 bash docker/build_images.sh <your-repo> <instance_id>    # some instances
-bash docker/check_images.sh <your-repo>                  # HEAD == base commit, no newer commits
+bash docker/check_images.sh <your-repo>                  # V1: HEAD == base commit, no leaks or bad history
+bash docker/check_images.sh <your-repo> --v2             # V2: HEAD == base commit, no leaks or bad history
 ```
 
 Builds run one at a time with the classic builder: with Docker 20.10's built-in BuildKit, building
