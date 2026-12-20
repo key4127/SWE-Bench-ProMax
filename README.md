@@ -23,7 +23,7 @@
 
 **SWE-Bench-ProMax** is a multi-language benchmark for large-scale, cross-file code refactoring, accepted to **COLM 2026**. All task instances are collected from real-world GitHub issues created **after 2025**, substantially reducing the risk of training-data contamination for contemporary language models. Each instance provides a task description, repository metadata, a reference patch, an evaluation test patch, and container-oriented metadata for reproducible, patch-based evaluation.
 
-We are actively maintaining this benchmark. **V2 is now available** — a new set of 80 tasks collected from issues created **after 2026**, every one of them rigorously reviewed by hand. V1 remains available and fully supported, and we will keep refreshing the benchmark over time to keep it contamination-resistant and up to date.
+We are actively maintaining this benchmark. **V2 is now available** — a new set of 80 tasks collected from issues created **after 2026**, every one of them rigorously reviewed by hand and modifying at least 10 files (averaging 38.9 files and 2,536 changed lines per task, vs. 12.4 files and 516 lines in V1). V1 remains available and fully supported, and we will keep refreshing the benchmark over time to keep it contamination-resistant and up to date.
 
 ## 📈 V2 Results
 
