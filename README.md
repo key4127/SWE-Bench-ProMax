@@ -32,7 +32,7 @@ We are actively maintaining this benchmark. **V2 is now available** — a new se
 </p>
 
 > [!NOTE]
-> **On prompt design:** Every V2 task is manually reviewed to stay close to realistic refactoring requests. We intentionally omit symbols and names that already exist in `base_commit` or follow repository conventions, since spelling out every inferable interface turns prompts into artificial checklists rather than real usage (see [Lies, Damned Lies, and AI Benchmarks](https://hamel.dev/blog/posts/benchmarks/)). In our evaluations, frontier models routinely infer these codebase-grounded names directly from the repository.
+> **On prompt design:** Every V2 task is manually reviewed to stay close to realistic refactoring requests. We intentionally omit symbols and names that already exist in `base_commit` or follow repository conventions, since spelling out every inferable interface turns prompts into artificial checklists rather than real usage (see [Lies, Damned Lies, and AI Benchmarks](https://hamel.dev/blog/posts/benchmarks/)). In our evaluations, frontier models routinely infer these codebase-grounded names directly from the repository. We also greatly appreciate the community's thoughtful discussions and feedback, which help us keep refining the tasks over time.
 
 ## 📰 News & Timeline
 
