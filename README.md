@@ -31,6 +31,9 @@ We are actively maintaining this benchmark. **V2 is now available** — a new se
   <img src="assets/promax_v2_pass_rate.png" alt="Pass rate by model and language on SWE-Bench-ProMax v2" width="100%">
 </p>
 
+> [!NOTE]
+> **On prompt design:** Every V2 task is manually reviewed to stay close to realistic refactoring requests. We intentionally omit symbols and names that already exist in `base_commit` or follow repository conventions, since spelling out every inferable interface turns prompts into artificial checklists rather than real usage (see [Lies, Damned Lies, and AI Benchmarks](https://hamel.dev/blog/posts/benchmarks/)). In our evaluations, frontier models routinely infer these codebase-grounded names directly from the repository.
+
 ## 📰 News & Timeline
 
 - **[Ongoing]** 🚧 More tasks and continuous updates are planned. **If you are interested in collaborating, we would love to hear from you** — feel free to reach out via [email](mailto:yuling.shi@sjtu.edu.cn) or open an issue.
